@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClaimCheck | Payment review</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#142e42;font:16px system-ui;font-variant-numeric:tabular-nums}
+header{background:#102e42;color:white}nav,main{width:min(1100px,94%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{height:74px;font-size:21px;letter-spacing:-.6px}nav span{color:#91e7d5;font-size:12px;letter-spacing:2px;font-weight:600}
+i{display:inline-block;color:#123248;background:#87e7ce;padding:1px 7px;border-radius:9px;margin-right:10px;font-style:normal}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1.2px;margin:0}main{padding:32px 0}
+select,button,a{font:inherit;color:inherit;border:1px solid #ced9df;border-radius:8px;background:white;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#124b58;color:white;border-color:#124b58}
+section,article{border:1px solid #dae3e9;border-radius:14px;background:white;overflow:hidden}
+article{flex:1;min-width:148px;padding:19px 24px;color:#456073;font-size:14px}
+strong{display:block;font-size:32px;color:#142e42;margin-top:4px}article:nth-child(2) strong{color:#a3460b}
+p{margin:8px 0 20px;color:#476176}section{margin-top:20px}section .row{padding:16px 20px;font-size:14px}
+a{text-decoration:none;color:#146160;font-weight:600}a:hover,button:hover{border-color:#137c7a}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:15px}
+th,td{padding:12px 20px;border-top:1px solid #e5ebee}th{font-size:13px;color:#456073;background:#f6f9fb}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:last-child,td:last-child{text-align:left}
+td:first-child{font-weight:600}em{font:600 13px system-ui;color:#11685b;background:#ddf6ed;padding:4px 10px;border-radius:16px}
+.warn{background:#ffeed7;color:#934204}footer{padding:15px 0;font-size:14px;color:#476176}
+@media(max-width:600px){nav span{font-size:10px;letter-spacing:1px}article{padding:12px;min-width:120px}}
+</style>
+<header><nav><b><i>✓</i>ClaimCheck</b><span>OFFLINE DEMO · SYNTHETIC DATA</span></nav></header>
+<main>
+<div class="row"><h1>Pharmacy payment review</h1>
+<select id="plan" aria-label="Plan"><option value="all">All plans</option><option value="A">Aspen</option><option value="B">Birch</option></select></div>
+<p id="rule"></p>
+<div class="row" aria-live="polite">
+<article>Claims checked<strong id="count">–</strong></article>
+<article>Needs review<strong id="flags">–</strong></article>
+<article>Total billed<strong id="total">–</strong></article>
+<article>Patient paid (all claims)<strong id="gap">–</strong></article>
+</div>
+<section><div class="row"><div><button aria-pressed="true">All claims</button> <button aria-pressed="false">Needs review</button></div><a target="_blank" rel="noopener" id="json">View JSON ↗</a></div>
+<div style="overflow:auto"><table><thead><tr><th>Claim</th><th>Plan</th><th>Billed</th><th>Patient paid</th><th>Plan paid</th><th>Difference</th><th>Review status</th></tr></thead><tbody></tbody></table></div></section>
+<footer>Difference = patient paid − plan paid. A positive amount triggers review, not a billing error finding. Totals cover the selected plan.</footer>
+</main>
+<script>
+const snapshots={"all": {"rule": "Flag a claim when the patient paid more than the plan. Equal payments pass.", "unit": "USD cents", "claims": [{"id": "RX-101", "plan": "Aspen", "billed": 8400, "patient": 1400, "insurer": 7000, "difference": -5600, "flag": null}, {"id": "RX-102", "plan": "Aspen", "billed": 12500, "patient": 2500, "insurer": 10000, "difference": -7500, "flag": null}, {"id": "RX-103", "plan": "Birch", "billed": 4500, "patient": 3000, "insurer": 1500, "difference": 1500, "flag": "Patient paid more"}, {"id": "RX-104", "plan": "Aspen", "billed": 6720, "patient": 3360, "insurer": 3360, "difference": 0, "flag": null}, {"id": "RX-105", "plan": "Birch", "billed": 18200, "patient": 3200, "insurer": 15000, "difference": -11800, "flag": null}, {"id": "RX-106", "plan": "Birch", "billed": 5100, "patient": 1000, "insurer": 4100, "difference": -3100, "flag": null}, {"id": "RX-107", "plan": "Aspen", "billed": 9875, "patient": 4938, "insurer": 4937, "difference": 1, "flag": "Patient paid more"}, {"id": "RX-108", "plan": "Birch", "billed": 7625, "patient": 5625, "insurer": 2000, "difference": 3625, "flag": "Patient paid more"}], "flagged": 3, "billed": 72920, "patient_paid": 25023}, "A": {"rule": "Flag a claim when the patient paid more than the plan. Equal payments pass.", "unit": "USD cents", "claims": [{"id": "RX-101", "plan": "Aspen", "billed": 8400, "patient": 1400, "insurer": 7000, "difference": -5600, "flag": null}, {"id": "RX-102", "plan": "Aspen", "billed": 12500, "patient": 2500, "insurer": 10000, "difference": -7500, "flag": null}, {"id": "RX-104", "plan": "Aspen", "billed": 6720, "patient": 3360, "insurer": 3360, "difference": 0, "flag": null}, {"id": "RX-107", "plan": "Aspen", "billed": 9875, "patient": 4938, "insurer": 4937, "difference": 1, "flag": "Patient paid more"}], "flagged": 1, "billed": 37495, "patient_paid": 12198}, "B": {"rule": "Flag a claim when the patient paid more than the plan. Equal payments pass.", "unit": "USD cents", "claims": [{"id": "RX-103", "plan": "Birch", "billed": 4500, "patient": 3000, "insurer": 1500, "difference": 1500, "flag": "Patient paid more"}, {"id": "RX-105", "plan": "Birch", "billed": 18200, "patient": 3200, "insurer": 15000, "difference": -11800, "flag": null}, {"id": "RX-106", "plan": "Birch", "billed": 5100, "patient": 1000, "insurer": 4100, "difference": -3100, "flag": null}, {"id": "RX-108", "plan": "Birch", "billed": 7625, "patient": 5625, "insurer": 2000, "difference": 3625, "flag": "Patient paid more"}], "flagged": 2, "billed": 35425, "patient_paid": 12825}};
+const byId=id=>document.getElementById(id);
+const money=cents=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+let data, reviewOnly=false;
+function render(){
+ const body=document.querySelector('tbody');
+ body.replaceChildren();
+ for(const c of data.claims){
+  if(reviewOnly && !c.flag) continue;
+  const row=body.insertRow();
+  for(const value of [c.id,c.plan,...[c.billed,c.patient,c.insurer,c.difference].map(money)])
+   row.insertCell().textContent=value;
+  const badge=document.createElement('em');
+  badge.textContent=c.flag || 'Passed';
+  if(c.flag) badge.className='warn';
+  row.insertCell().append(badge);
+ }
+ if(!body.rows.length){const cell=body.insertRow().insertCell();cell.colSpan=7;cell.textContent='No claims need review.'}
+}
+async function refresh(){
+ const url='/api/claims?plan='+byId('plan').value;
+ 
+ const response={ok:true,json:async()=>snapshots[byId('plan').value]};
+ if(!response.ok) throw Error('Request failed');
+ const result=await response.json();
+ if(url!='/api/claims?plan='+byId('plan').value)return;
+ data=result;
+ 
+ byId('json').href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],
+ {type:'application/json'}));
+ byId('rule').textContent=data.rule;
+ byId('count').textContent=data.claims.length;
+ byId('flags').textContent=data.flagged;
+ byId('total').textContent=money(data.billed);
+ byId('gap').textContent=money(data.patient_paid);
+ render();
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+ reviewOnly=Boolean(i);
+ document.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ if(data)render();
+});
+function load(){refresh().catch(()=>{byId('rule').textContent='Could not refresh. Restart the Python server and reload.'})}
+byId('plan').onchange=load;
+load();
+</script>
+</html>
