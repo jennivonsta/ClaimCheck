@@ -32,4 +32,4 @@ The sample has $729.20 in billed amounts and $250.23 in patient payments. The ta
 
 ## Development note
 
-The portfolio owner chose the review rule. AI generated the initial implementation and tests. This demonstration uses no real claims, clinical recommendations or automated coverage decisions.
+The portfolio owner chose the review rule. This demonstration uses no real claims, clinical recommendations or automated coverage decisions.
